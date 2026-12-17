@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffe8f0" />
+  <title>For My Hasgulla 💗</title>
+  <style>
+    :root {
+      --ink: #653b58;
+      --muted: #815f78;
+      --pink: #ff6f9f;
+      --pink-dark: #ef4f86;
+      --lavender: #b99be9;
+      --cream: #fff9f3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body {
+      min-height: 100svh; width: 100%; overflow: hidden; position: relative;
+      display: grid; place-items: center; color: var(--ink);
+      background: linear-gradient(135deg, #fff8f7 0%, #fff0f3 55%, #f9f3f6 100%);
+    }
+    body::before, body::after {
+      content: ""; position: fixed; width: 42vmax; height: 42vmax; border-radius: 50%;
+      filter: blur(8px); opacity: .20; pointer-events: none; z-index: 0;
+      animation: drift 22s ease-in-out infinite alternate;
+    }
+    body::before { background: radial-gradient(circle, #ffd9e2 0%, transparent 68%); top: -27vmax; left: -18vmax; }
+    body::after { background: radial-gradient(circle, #f3dce5 0%, transparent 68%); bottom: -30vmax; right: -18vmax; animation-delay: -10s; }
+    @keyframes drift { to { transform: translate(4vw, 4vh) scale(1.06); } }
+
+    .ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .ambient span { position: absolute; bottom: -50px; opacity: 0; animation: floatUp linear infinite; color: #d99aaa; }
+    @keyframes floatUp { 0% { transform: translateY(0) rotate(0) scale(.85); opacity: 0; } 15% { opacity: .28; } 85% { opacity: .20; } 100% { transform: translateY(-110vh) rotate(18deg) scale(1.05); opacity: 0; } }
+
+    .slide {
+      display: none; position: relative; z-index: 3; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 32px 27px 28px; width: min(90vw, 440px); min-height: 370px;
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(235,205,214,.75); border-radius: 25px;
+      box-shadow: 0 15px 42px rgba(143, 91, 109, .11), inset 0 1px 0 #fff;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .slide.active { display: flex; animation: cardIn .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(28px) scale(.94) rotate(-1deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+    .slide::before { content: "✦"; position: absolute; top: 18px; right: 21px; color: #e8b5c2; font-size: .95rem; animation: twinkle 3.4s ease-in-out infinite; }
+    .slide::after { content: "✧"; position: absolute; bottom: 17px; left: 21px; color: #e8c4cd; font-size: 1rem; animation: twinkle 4s ease-in-out infinite reverse; }
+    @keyframes twinkle { 0%,100% { opacity: .35; transform: scale(.8) rotate(0); } 50% { opacity: .75; transform: scale(1.12) rotate(10deg); } }
+    .step-dots { display: flex; gap: 8px; margin-bottom: 22px; }
+    .dot { width: 8px; height: 8px; border-radius: 20px; background: #ead9e8; transition: all .35s ease; }
+    .dot.on { width: 25px; background: #e98da5; box-shadow: 0 2px 7px #e98da533; }
+    .emoji-big { font-size: 3.5rem; margin-bottom: 17px; display: inline-block; filter: drop-shadow(0 4px 5px #d99cbd33); animation: bob 4s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+    h1 { font-size: clamp(1.45rem, 5vw, 1.8rem); margin-bottom: 13px; line-height: 1.25; color: #754764; letter-spacing: -.4px; }
+    p { font-size: 1.03rem; line-height: 1.7; color: var(--muted); margin-bottom: 27px; max-width: 340px; }
+    p strong { color: #e45d91; }
+    .next-btn {
+      position: relative; overflow: hidden; border: 0; border-radius: 999px; padding: 14px 32px;
+      color: white; font-size: 1rem; font-weight: 750; letter-spacing: .2px; cursor: pointer;
+      background: linear-gradient(110deg, #ed91a8, #e77f9e);
+      box-shadow: 0 6px 16px #e88dbb33; transition: transform .2s, box-shadow .2s;
+    }
+    .next-btn::after { content: ""; position: absolute; top: -60%; left: -35%; width: 25%; height: 220%; transform: rotate(25deg); background: #ffffff66; transition: left .55s; }
+    .next-btn:hover { transform: translateY(-3px); box-shadow: 0 13px 28px #e88dbb77; }
+    .next-btn:hover::after { left: 120%; }
+    .next-btn:active { transform: scale(.96); }
+
+    /* Bow-and-arrow game */
+    #gameScreen { display: none; position: fixed; inset: 0; z-index: 5; background: radial-gradient(circle at 70% 25%, #fff0f6, #e9e2ff 55%, #d9edff); }
+    #gameScreen.active { display: block; animation: gameIn .7s ease both; }
+    @keyframes gameIn { from { opacity: 0; } to { opacity: 1; } }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .hint-banner { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7; width: max-content; max-width: calc(100vw - 28px); text-align: center; padding: 11px 18px; border-radius: 999px; color: #754764; background: #ffffffc9; border: 1px solid #fff; box-shadow: 0 8px 25px #9e7ca522; font-size: .92rem; }
+    #finalReveal { display: none; position: fixed; inset: 0; z-index: 8; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 28px; pointer-events: none; background: radial-gradient(circle, #fff8fcaa, #e8ddffbb); }
+    #finalReveal.active { display: flex; animation: reveal .8s cubic-bezier(.17,.8,.2,1.2) both; }
+    @keyframes reveal { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
+    #finalReveal .final-emoji { font-size: 4.5rem; margin-bottom: 14px; animation: bob 2s ease-in-out infinite; }
+    #finalReveal h1 { color: #d94f89; text-shadow: 0 4px 20px #ffb4d477; max-width: 520px; }
+    #finalReveal p { color: #76536d; }
+    .burst-heart { position: fixed; z-index: 9; pointer-events: none; font-size: 25px; animation: burst 2.8s ease-out forwards; }
+    @keyframes burst { from { transform: translateY(0) scale(.7) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-95vh) scale(1.5) rotate(28deg); opacity: 0; } }
+    @media (max-height: 650px) { .slide { min-height: 0; padding: 22px 24px; } .emoji-big { font-size: 3rem; margin-bottom: 10px; } .step-dots { margin-bottom: 13px; } p { margin-bottom: 18px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+
+  <!-- SLIDE 1 -->
+  <section class="slide active" id="s1" aria-label="Slide 1 of 3">
+    <div class="step-dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="emoji-big">✈️</div>
+    <h1>Heading Home Today...</h1>
+    <p>Today I'm flying back home—adding another <strong>2,000+ km</strong> between us. Even further away than before.</p>
+    <button class="next-btn" type="button" onclick="goSlide(2)">Next <span aria-hidden="true">→</span></button>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" id="s2" aria-label="Slide 2 of 3">
+    <div class="step-dots"><span class="dot"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="emoji-big">🌍❤️</div>
+    <h1>Distance Doesn't Change a Thing</h1>
+    <p>Whether it's 2,000 km or 4,000 km, no amount of miles can ever shrink how much I care about you.</p>
+    <button class="next-btn" type="button" onclick="goSlide(3)">Next <span aria-hidden="true">→</span></button>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" id="s3" aria-label="Slide 3 of 3">
+    <div class="step-dots"><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot"></span></div>
+    <div class="emoji-big">🐧✨</div>
+    <h1>Counting Down Until Jan 5th</h1>
+    <p>Every single day apart just makes seeing you again even sweeter. Until then, I've got one last thing for you...</p>
+    <button class="next-btn" type="button" onclick="startGame()">Open Final Page 🏹</button>
+  </section>
+
+  <!-- BOW & ARROW GAME -->
+  <div id="gameScreen" aria-label="Bow and arrow heart game">
+    <div class="hint-banner" id="hintBanner">🏹 Pull back from the bow and release to send the arrow toward the heart!</div>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <!-- FINAL REVEAL -->
+  <div id="finalReveal">
+    <div class="final-emoji">💖🏹</div>
+    <h1>I love you, my Hasgulla forever ❤️</h1>
+    <p>No distance will ever change that. Yours always — Joju 🐧✨</p>
+  </div>
+
+  <script>
+    // Gentle floating decorations on the first three slides.
+    (function makeAmbientHearts() {
+      const holder = document.getElementById('ambient');
+      const symbols = ['♡', '✦', '♡', '✧'];
+      for (let i = 0; i < 9; i++) {
+        const item = document.createElement('span');
+        item.textContent = symbols[i % symbols.length];
+        item.style.left = (Math.random() * 100) + '%';
+        item.style.fontSize = (12 + Math.random() * 9) + 'px';
+        item.style.animationDuration = (13 + Math.random() * 10) + 's';
+        item.style.animationDelay = (-Math.random() * 22) + 's';
+        holder.appendChild(item);
+      }
+    })();
+
+    function goSlide(number) {
+      document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+      const next = document.getElementById('s' + number);
+      if (next) next.classList.add('active');
+    }
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, animationId = null;
+    const bow = { x: 0, y: 0 };
+    const heart = { x: 0, y: 0, r: 38, pulse: 0, popped: false };
+    let dragging = false;
+    const pull = { x: 0, y: 0 };
+    const arrow = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, flying: false };
+    let particles = [];
+    let gameStarted = false;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (gameStarted && !heart.popped) {
+        bow.x = W < 600 ? W * .22 : W * .22;
+        bow.y = H * .70;
+        heart.x = W * .76; heart.y = H * .30;
+        if (!arrow.flying && !dragging) resetArrow();
+      }
+    }
+    window.addEventListener('resize', resize);
+
+    function startGame() {
+      document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+      document.getElementById('gameScreen').classList.add('active');
+      document.getElementById('finalReveal').classList.remove('active');
+      gameStarted = true; heart.popped = false; particles = [];
+      resize();
+      bow.x = W * .22; bow.y = H * .70;
+      heart.x = W * .76; heart.y = H * .30;
+      resetArrow();
+      if (animationId) cancelAnimationFrame(animationId);
+      loop();
+    }
+
+    function resetArrow() {
+      arrow.x = bow.x; arrow.y = bow.y; arrow.vx = 0; arrow.vy = 0;
+      arrow.flying = false; pull.x = bow.x; pull.y = bow.y;
+    }
+
+    function pointerPosition(event) { return { x: event.clientX, y: event.clientY }; }
+    canvas.addEventListener('pointerdown', event => {
+      if (!gameStarted || heart.popped || arrow.flying) return;
+      const point = pointerPosition(event);
+      if (Math.hypot(point.x - bow.x, point.y - bow.y) < 125) {
+        dragging = true; pull.x = point.x; pull.y = point.y;
+        canvas.setPointerCapture?.(event.pointerId);
+      }
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!dragging) return;
+      const point = pointerPosition(event);
+      const dx = point.x - bow.x, dy = point.y - bow.y;
+      const distance = Math.min(Math.hypot(dx, dy), 135);
+      const angle = Math.atan2(dy, dx);
+      pull.x = bow.x + Math.cos(angle) * distance;
+      pull.y = bow.y + Math.sin(angle) * distance;
+    });
+    function releaseArrow() {
+      if (!dragging) return;
+      dragging = false;
+      const dx = bow.x - pull.x, dy = bow.y - pull.y;
+      const power = Math.hypot(dx, dy);
+      if (power > 15) {
+        arrow.flying = true; arrow.x = bow.x; arrow.y = bow.y;
+        arrow.vx = dx * .105; arrow.vy = dy * .105;
+        arrow.angle = Math.atan2(arrow.vy, arrow.vx);
+      } else resetArrow();
+    }
+    canvas.addEventListener('pointerup', releaseArrow);
+    canvas.addEventListener('pointercancel', releaseArrow);
+
+    function drawHeart(cx, cy, size, fill) {
+      ctx.save(); ctx.translate(cx, cy); ctx.beginPath();
+      ctx.moveTo(0, size * .28);
+      ctx.bezierCurveTo(0, -size * .08, -size, -size * .08, -size, size * .30);
+      ctx.bezierCurveTo(-size, size * .68, -.25 * size, size * .95, 0, size);
+      ctx.bezierCurveTo(.25 * size, size * .95, size, size * .68, size, size * .30);
+      ctx.bezierCurveTo(size, -size * .08, 0, -size * .08, 0, size * .28);
+      ctx.closePath(); ctx.fillStyle = fill; ctx.shadowColor = '#ff70a7'; ctx.shadowBlur = 25; ctx.fill(); ctx.restore();
+    }
+
+    function drawBow() {
+      const dx = pull.x - bow.x, dy = pull.y - bow.y;
+      const angle = Math.atan2(dy, dx);
+      const radius = 48;
+      ctx.save(); ctx.translate(bow.x, bow.y); ctx.rotate(angle);
+      ctx.strokeStyle = '#9b6a91'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, radius, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.moveTo(0, -radius); ctx.lineTo(dragging ? dx : 0, dragging ? dy : 0); ctx.lineTo(0, radius); ctx.stroke();
+      ctx.restore();
+      if (dragging) {
+        ctx.strokeStyle = '#b88ab0'; ctx.lineWidth = 2; ctx.setLineDash([5, 6]);
+        ctx.beginPath(); ctx.moveTo(bow.x, bow.y); ctx.lineTo(bow.x + (bow.x - pull.x) * 2.5, bow.y + (bow.y - pull.y) * 2.5); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+
+    function drawArrow() {
+      ctx.save(); ctx.translate(arrow.x, arrow.y); ctx.rotate(arrow.angle);
+      ctx.strokeStyle = '#76506f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-27, 0); ctx.lineTo(23, 0); ctx.stroke();
+      ctx.fillStyle = '#ef6c9d'; ctx.beginPath(); ctx.moveTo(29, 0); ctx.lineTo(17, -6); ctx.lineTo(17, 6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#b68ac0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-31, -7); ctx.moveTo(-24, 0); ctx.lineTo(-31, 7); ctx.stroke();
+      ctx.restore();
+    }
+
+    function burstHeart() {
+      heart.popped = true;
+      document.getElementById('hintBanner').style.display = 'none';
+      const colors = ['#ff6f9f', '#ffb1cc', '#c5a5f4', '#ffd98e', '#ffffff'];
+      for (let i = 0; i < 75; i++) {
+        const angle = Math.random() * Math.PI * 2, speed = 2 + Math.random() * 7;
+        particles.push({ x: heart.x, y: heart.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 5 + Math.random() * 10, alpha: 1, color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+      setTimeout(() => {
+        document.getElementById('finalReveal').classList.add('active');
+        for (let i = 0; i < 18; i++) {
+          setTimeout(() => {
+            const item = document.createElement('span'); item.className = 'burst-heart'; item.textContent = ['💗', '💕', '✨', '💖'][i % 4];
+            item.style.left = (Math.random() * 100) + 'vw'; item.style.bottom = '-35px';
+            document.body.appendChild(item); setTimeout(() => item.remove(), 3000);
+          }, i * 110);
+        }
+      }, 650);
+    }
+
+    function updateAndDraw() {
+      ctx.clearRect(0, 0, W, H);
+      // Soft floating sparkles in the game background.
+      for (let i = 0; i < 18; i++) {
+        const x = (i * 97 + performance.now() * .012) % W;
+        const y = (i * 71 + Math.sin(performance.now() * .001 + i) * 18) % H;
+        ctx.globalAlpha = .28 + .25 * Math.sin(performance.now() * .002 + i);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (!heart.popped) {
+        heart.pulse += .045;
+        const size = heart.r + Math.sin(heart.pulse) * 4;
+        drawHeart(heart.x, heart.y, size, '#ff75a6');
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♥', heart.x, heart.y + 20);
+      }
+      drawBow();
+      if (arrow.flying && !heart.popped) {
+        arrow.x += arrow.vx; arrow.y += arrow.vy;
+        arrow.angle = Math.atan2(arrow.vy, arrow.vx);
+        // Slight gravity makes the shot feel more natural.
+        arrow.vy += .045;
+        if (Math.hypot(arrow.x - heart.x, arrow.y - heart.y) < heart.r + 25) burstHeart();
+        else if (arrow.x < -60 || arrow.x > W + 60 || arrow.y < -60 || arrow.y > H + 60) resetArrow();
+      }
+      if (arrow.flying && !heart.popped) drawArrow();
+      else if (!heart.popped) {
+        arrow.x = dragging ? pull.x : bow.x; arrow.y = dragging ? pull.y : bow.y;
+        arrow.angle = dragging ? Math.atan2(bow.y - pull.y, bow.x - pull.x) : -.15;
+        drawArrow();
+      }
+      particles = particles.filter(p => p.alpha > 0);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += .08; p.alpha -= .018;
+        ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      if (!gameStarted) return;
+      updateAndDraw();
+      animationId = requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
